@@ -83,6 +83,7 @@ function add(name, icon, type) {
 });
 [["Plus","➕"],["Minus","➖"],["Times","✖️"],["Divide","➗"]].forEach(([op, icon]) => add(`${op} Quiz`, icon, "Math"));
 games.find(g => g.name === "2048").url = "2048.html";
+games.find(g => g.name === "Fruit Memory").url = "fruit-memory.html";
 let toastTimer;
 document.addEventListener("click", e => {
   const link = e.target.closest('a[href="#soon"]');

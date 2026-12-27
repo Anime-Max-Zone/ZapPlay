@@ -40,9 +40,21 @@ footer{text-align:center;padding:24px;opacity:.6}
 .card{text-shadow:0 1px 4px #000,0 0 8px #000;isolation:isolate}
 .card{z-index:0}
 .card img{z-index:-1}
+#splash{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:radial-gradient(circle,#2b2363,#161233);animation:out .4s 5.6s forwards}
+.bolt{font-size:6rem;animation:zap .7s ease-out}
+#splash .shine{font-size:3rem;font-weight:800}
+.spin{position:absolute;bottom:calc(40px + env(safe-area-inset-bottom,0px));left:calc(50% - 22px);width:44px;height:44px;border-radius:50%;border:5px solid #332b6b;border-top-color:#ffd23f;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes zap{from{scale:0;rotate:-40deg}70%{scale:1.2}}
+@keyframes out{to{opacity:0;visibility:hidden}}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="bolt">⚡</div><div class="shine">ZapPlay</div><div class="spin"></div></div>
+<script>
+try { if (sessionStorage.getItem("zpSeen")) splash.remove(); else sessionStorage.setItem("zpSeen", "1"); } catch (e) {}
+setTimeout(() => document.getElementById("splash")?.remove(), 6000);
+</script>
 <header>
 <span class="logo">⚡ <span class="shine">ZapPlay</span></span>
 <button class="icon" id="open" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
@@ -70,6 +82,7 @@ function add(name, icon, type) {
   add(`${theme} Catch`, icon, "Arcade");
 });
 [["Plus","➕"],["Minus","➖"],["Times","✖️"],["Divide","➗"]].forEach(([op, icon]) => add(`${op} Quiz`, icon, "Math"));
+games.find(g => g.name === "2048").url = "2048.html";
 let toastTimer;
 document.addEventListener("click", e => {
   const link = e.target.closest('a[href="#soon"]');

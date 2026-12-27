@@ -87,50 +87,10 @@ setTimeout(() => document.getElementById("splash")?.remove(), 6000);
 </div>
 <footer>© ZapPlay</footer>
 <script>
-const games = [{ name: "Water Sort", icon: "🧪", type: "Puzzle", color: "#1677d9", url: "water-sort.html" }];
 const colors = ["#1f9d57","#d9771a","#d63b4a","#7a4fd6","#0f8f99","#c2438c"];
-function add(name, icon, type) {
-  games.push({ name, icon, type, color: colors[games.length % colors.length], url: "#soon" });
-}
-[["Snake","🐍","Arcade"],["Car Race","🏎️","Arcade"],["Bubble Shooter","🫧","Arcade"],["Carrom","🎯","Arcade"],["2048","🔲","Puzzle"],["Tic Tac Toe","❌","Brain"],["Chess","♟️","Brain"],["Ludo","🎲","Brain"],["Number Hunt","🔢","Brain"]]
-  .forEach(g => add(...g));
-[["Fruit","🍎"],["Animal","🐶"],["Ocean","🐠"],["Space","🚀"],["Food","🍕"],["Sports","⚽"],["Vehicle","🚗"],["Nature","🌸"],["Music","🎸"],["Bug","🐞"]].forEach(([theme, icon]) => {
-  add(`${theme} Memory`, icon, "Puzzle");
-  add(`${theme} Catch`, icon, "Arcade");
-});
-[["Plus","➕"],["Minus","➖"],["Times","✖️"],["Divide","➗"]].forEach(([op, icon]) => add(`${op} Quiz`, icon, "Math"));
-games.find(g => g.name === "2048").url = "2048.html";
-games.find(g => g.name === "Fruit Memory").url = "fruit-memory.html";
-games.find(g => g.name === "Animal Memory").url = "animal-memory.html";
-games.find(g => g.name === "Ocean Memory").url = "ocean-memory.html";
-games.find(g => g.name === "Space Memory").url = "space-memory.html";
-games.find(g => g.name === "Food Memory").url = "food-memory.html";
-games.find(g => g.name === "Sports Memory").url = "sports-memory.html";
-games.find(g => g.name === "Vehicle Memory").url = "vehicle-memory.html";
-games.find(g => g.name === "Nature Memory").url = "nature-memory.html";
-games.find(g => g.name === "Music Memory").url = "music-memory.html";
-games.find(g => g.name === "Bug Memory").url = "bug-memory.html";
-games.find(g => g.name === "Snake").url = "snake.html";
-games.find(g => g.name === "Car Race").url = "car-race.html";
-games.splice(1, 0, { name: "Zap Runner", icon: "🏃", type: "Arcade", color: "#d9771a", url: "zap-runner.html" });
-games.find(g => g.name === "Bubble Shooter").url = "bubble-shooter.html";
-games.find(g => g.name === "Carrom").url = "carrom.html";
-games.find(g => g.name === "Fruit Catch").url = "fruit-catch.html";
-games.find(g => g.name === "Animal Catch").url = "animal-catch.html";
-games.find(g => g.name === "Ocean Catch").url = "ocean-catch.html";
-games.find(g => g.name === "Space Catch").url = "space-catch.html";
-games.find(g => g.name === "Food Catch").url = "food-catch.html";
-games.find(g => g.name === "Sports Catch").url = "sports-catch.html";
-games.find(g => g.name === "Vehicle Catch").url = "vehicle-catch.html";
-games.find(g => g.name === "Nature Catch").url = "nature-catch.html";
-games.find(g => g.name === "Music Catch").url = "music-catch.html";
-games.find(g => g.name === "Bug Catch").url = "bug-catch.html";
-games.splice(1, 0, { name: "Piano Tap", icon: "🎹", type: "Arcade", color: "#8b5cf6", url: "piano-tap.html" });
-games.splice(1, 0, { name: "Air Hockey", icon: "🏒", type: "Arcade", color: "#1677d9", url: "air-hockey.html" });
-games.splice(1, 0, { name: "Color Jump", icon: "🎨", type: "Arcade", color: "#d9366b", url: "color-jump.html" });
-games.splice(1, 0, { name: "Penalty Kick", icon: "⚽", type: "Arcade", color: "#1f9d57", url: "penalty-kick.html" });
-// GameMonetize games: name | game id | category
-games.splice(1, 0, ...`Puffer Bankshot|38way62h4ifysn6fyand4e1ztdv0m0a7|Puzzle
+const FEED = "https://gamemonetize.com/feed.php?format=0&platform=1&num=200&page=1";
+// Only GameMonetize games are shown. This short list is used if the full feed cannot be loaded.
+const BACKUP = `Puffer Bankshot|38way62h4ifysn6fyand4e1ztdv0m0a7|Puzzle
 Tumblehorn Rush|h6sn2d7scx7lj0lr9d6e4rysvmlu1ib6|Arcade
 Cube 2048|d9835z6ozcwf839886y2tcklpxu3cvvc|Puzzle
 Highway Toofan|npvpttynailgpi3a2llwgnfasdz56rbr|Racing
@@ -159,11 +119,24 @@ Turtle Tile Cove|w7wuvur0gh6k142t0icg4yhzybqiqc6e|Puzzle
 Cars Paint|5qfikf0pby9wuxc1oiif6s7wn3rk7jso|Arcade
 Cannonball Crew|5oi150700l7pshpa0r4f7wwi04okab8y|Arcade
 Volley Blitz|g8lktiek8rqv3ltk4ocd1ii5f1y4a4e2|Sports
-Cube Puzzle|r5cut16fhlsr5io47khf1ahtbdq5bk6e|Puzzle`.split("\n").map((line, i) => {
-  const [name, id, type] = line.split("|");
-  return { name, type, icon: "🎮", color: colors[i % colors.length], url: `play.html?g=${id}&n=${encodeURIComponent(name)}`,
-    poster: `https://img.gamemonetize.com/${id}/512x384.jpg` };
-}));
+Cube Puzzle|r5cut16fhlsr5io47khf1ahtbdq5bk6e|Puzzle`.split("\n").map(line => {
+  const [title, id, category] = line.split("|");
+  return { title, category, url: `https://html5.gamemonetize.co/${id}/`, thumb: `https://img.gamemonetize.com/${id}/512x384.jpg` };
+});
+let games = [];
+const clean = text => String(text || "").replace(/[<>"`&$]/g, "").trim();
+function use(list) {
+  const next = [];
+  for (const item of list) {
+    const id = String(item.url).match(/gamemonetize\.(?:co|com)\/([a-z0-9]{32})/);
+    const name = clean(item.title);
+    if (!id || !name) continue;
+    const thumb = /^https:\/\/img\.gamemonetize\.com\/[\w\/.-]+$/.test(item.thumb) ? item.thumb : `https://img.gamemonetize.com/${id[1]}/512x384.jpg`;
+    next.push({ name, icon: "🎮", type: clean(item.category) || "Arcade", color: colors[next.length % colors.length], url: `play.html?g=${id[1]}&n=${encodeURIComponent(name)}`, poster: thumb });
+  }
+  if (next.length) games = next;
+  return next.length > 0;
+}
 let toastTimer;
 document.addEventListener("click", e => {
   const link = e.target.closest('a[href="#soon"]');
@@ -184,7 +157,7 @@ document.addEventListener("error", e => {
   if (e.target.dataset && e.target.dataset.poster) e.target.hidden = true;
 }, true);
 const card = g => `<a class="card" style="background-color:${g.color}" href="${g.url}"><b>${g.icon}</b><img src="${g.poster || "poster/" + slug(g.name) + ".png"}" loading="lazy" data-poster="${g.name}" alt="">${g.name}</a>`;
-const types = [...new Set(games.map(g => g.type))];
+let types = [];
 const icons = { All: "🔥", Arcade: "🕹️", Puzzle: "🧩", Brain: "🧠", Math: "➗", Racing: "🏎️", Sports: "⚽", Adventure: "🗺️" };
 const titles = { All: "Play now", Arcade: "Arcade games", Puzzle: "Puzzle games", Brain: "Brain games", Math: "Math games" };
 function show(type) {
@@ -193,7 +166,11 @@ function show(type) {
   [...$("cats").children].forEach(b => b.classList.toggle("on", b.dataset.type === type));
   scrollTo(0, 0);
 }
-$("cats").innerHTML = ["All", ...types].map(t => `<button data-type="${t}">${icons[t] || "🎮"} ${t}</button>`).join("");
+function refresh() {
+  types = [...new Set(games.map(g => g.type))].sort();
+  $("cats").innerHTML = ["All", ...types].map(t => `<button data-type="${t}">${icons[t] || "🎮"} ${t}</button>`).join("");
+  show("All");
+}
 document.addEventListener("click", e => { const b = e.target.closest("[data-type]"); if (b) show(b.dataset.type); });
 function find() {
   const text = $("search").value.trim().toLowerCase();
@@ -205,7 +182,18 @@ $("open").onclick = () => { $("panel").hidden = false; document.body.style.overf
 $("close").onclick = closePanel;
 addEventListener("keydown", e => { if (e.key === "Escape" && !$("panel").hidden) closePanel(); });
 $("search").oninput = find;
-show("All");
+// games.json in the repo comes first, then the live feed
+async function load() {
+  use(BACKUP);
+  refresh();
+  for (const source of ["games.json", FEED]) {
+    try {
+      const reply = await fetch(source);
+      if (reply.ok && use(await reply.json())) return refresh();
+    } catch (e) {}
+  }
+}
+load();
 </script>
 </body>
 </html>

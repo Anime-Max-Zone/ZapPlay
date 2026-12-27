@@ -35,6 +35,9 @@ button:active:not(:disabled){transform:translateY(3px);box-shadow:none}
 button:focus-visible{outline:3px solid #ffc61a;outline-offset:2px}
 #play,#next{background:linear-gradient(#ffd84d,#ffab1a);color:#3b2400;font-size:1.3rem;padding:12px 48px;border-radius:99px}
 .card{border:1px solid rgba(var(--glass),.25);width:min(300px,85vw)}
+.corner{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));font:700 1rem 'Baloo 2',system-ui,sans-serif;color:var(--ink);background:var(--btn);border-radius:12px;padding:8px 14px;text-decoration:none;box-shadow:0 3px 0 #0004}
+#back{left:12px;width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}#gear{right:12px}
+#settings{background:#0009;z-index:6}
 </style>
 </head>
 <body>
@@ -47,10 +50,20 @@ button:focus-visible{outline:3px solid #ffc61a;outline-offset:2px}
 <button id="add">+ Tube</button>
 </nav>
 <div id="home" class="screen">
+<a id="back" class="corner" href="index.html" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a>
+<button id="gear" class="corner">⚙ Settings</button>
 <div class="drop"></div>
 <h2>Water Sort</h2>
 <p id="homeLevel"></p>
 <button id="play">Play</button>
+</div>
+<div id="settings" class="screen" role="dialog" aria-modal="true" aria-label="Settings" hidden>
+<div class="card">
+<h2>Settings</h2>
+<button id="sfx"></button>
+<button id="music"></button>
+<button id="close">Close</button>
+</div>
 </div>
 <div id="win" class="screen" role="dialog" aria-modal="true" aria-labelledby="winTitle" hidden>
 <div class="card">
@@ -219,7 +232,10 @@ function frame(time){
   drops.forEach(d=>{d.x+=d.vx;d.y+=d.vy;d.vy+=.2;g.fillStyle=COL[d.c];g.beginPath();g.arc(d.x,d.y,2.5,0,7);g.fill()});
   requestAnimationFrame(frame);
 }
-function tone(f0,f1,at,len,vol){
+const set={sfx:true,music:true};
+try{Object.assign(set,JSON.parse(localStorage.getItem('wsSet')))}catch(e){}
+function tone(f0,f1,at,len,vol,bg){
+  if(!bg&&!set.sfx)return;
   try{
     ac=ac||new AudioContext();ac.resume();
     const o=ac.createOscillator(),v=ac.createGain(),t=ac.currentTime+at;
@@ -261,6 +277,27 @@ $('play').onclick=()=>{$('home').hidden=true;tone(500,900,0,.15,.2)};
 goHome();
 addEventListener('resize',layout);
 newLevel();requestAnimationFrame(frame);
+const notes=[262,330,392,440,392,330,294,349,440,523,440,349];
+let beat=0,timer;
+function playMusic(){
+  if(!timer)timer=setInterval(()=>{
+    if(!set.music||document.hidden)return;
+    const f=notes[beat++%notes.length];tone(f,f,0,.7,.05,true);
+  },420);
+}
+addEventListener('pointerdown',playMusic);
+addEventListener('keydown',playMusic);
+function labels(){
+  $('sfx').textContent='Sound: '+(set.sfx?'On':'Off');
+  $('music').textContent='Music: '+(set.music?'On':'Off');
+}
+['sfx','music'].forEach(k=>$(k).onclick=()=>{
+  set[k]=!set[k];labels();
+  try{localStorage.setItem('wsSet',JSON.stringify(set))}catch(e){}
+});
+$('gear').onclick=()=>{$('settings').hidden=false};
+$('close').onclick=()=>{$('settings').hidden=true};
+labels();
 </script>
 </body>
 </html>

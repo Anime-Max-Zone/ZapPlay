@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Play - ZapPlay</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#221c4d">
+<style>
+*{box-sizing:border-box}
+body{margin:0;height:100vh;height:100dvh;display:flex;flex-direction:column;background:#161233;color:#fff;font-family:system-ui,sans-serif}
+header{display:flex;align-items:center;gap:10px;padding:8px 10px;background:#221c4d}
+header a,header button{flex:none;width:40px;height:40px;border:0;border-radius:50%;display:grid;place-items:center;background:#ffd23f;color:#221c4d;font-size:1.3rem;font-weight:800;text-decoration:none;cursor:pointer}
+h1{flex:1;margin:0;font-size:1.05rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+iframe{flex:1;width:100%;border:0;min-height:0}
+footer{text-align:center;padding:6px;font-size:.8rem;opacity:.7}
+header a.back{width:46px;height:44px;border-radius:14px;background:linear-gradient(#ffe066,#ffab1a);box-shadow:0 4px 0 #b86e00,inset 0 2px 0 #fff8;transition:transform .1s}
+header a.back:active{transform:translateY(3px);box-shadow:0 1px 0 #b86e00}
+header a.back svg{transition:transform .15s}
+header a.back:hover svg,header a.back:active svg{transform:translateX(-3px)}
+header{padding-bottom:11px}
+</style>
+</head>
+<body>
+<header><a class="back" href="index.html" aria-label="Back"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12H5M11.5 5.5 5 12l6.5 6.5"/></svg></a><h1 id="name"></h1><button id="full" aria-label="Fullscreen">⛶</button></header>
+<iframe id="game" title="Game" allow="autoplay; fullscreen; gamepad" allowfullscreen></iframe>
+<footer>Powered by ZapPlay</footer>
+<script>
+const q = new URLSearchParams(location.search), id = q.get("g") || "";
+const frame = document.getElementById("game"), title = document.getElementById("name");
+if (/^[a-z0-9]{32}$/.test(id)) {
+  frame.src = `https://html5.gamemonetize.co/${id}/`;
+  title.textContent = q.get("n") || "Game";
+  document.title = title.textContent + " - ZapPlay";
+} else title.textContent = "Game not found";
+document.getElementById("full").onclick = () => (frame.requestFullscreen || frame.webkitRequestFullscreen)?.call(frame);
+</script>
+</body>
+</html>

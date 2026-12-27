@@ -83,13 +83,13 @@ document.addEventListener("click", e => {
   toastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
 });
 const $ = id => document.getElementById(id);
-// Posters: upload <game-name>.png next to index.html (water-sort.png, car-race.png).
+// Posters: upload <game-name>.png into the poster folder (water-sort.png, car-race.png).
 // Until then the card shows only its colour and name.
 const slug = name => name.toLowerCase().replace(/ /g, "-");
 document.addEventListener("error", e => {
   if (e.target.dataset && e.target.dataset.poster) e.target.hidden = true;
 }, true);
-const card = g => `<a class="card" style="background-color:${g.color}" href="${g.url}"><img src="${slug(g.name)}.png" data-poster="${g.name}" alt="">${g.name}</a>`;
+const card = g => `<a class="card" style="background-color:${g.color}" href="${g.url}"><img src="poster/${slug(g.name)}.png" data-poster="${g.name}" alt="">${g.name}</a>`;
 const types = [...new Set(games.map(g => g.type))];
 function show(type) {
   if (type === "All") {

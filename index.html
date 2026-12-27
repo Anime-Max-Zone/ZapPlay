@@ -4,19 +4,96 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ZapPlay - Free Online HTML5 Games</title>
-<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.ico" sizes="48x48">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#221c4d">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#161233;color:#fff}
+header,.bar{position:sticky;top:0;z-index:2;display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px;background:#221c4d}
+.logo{font-size:1.4rem;font-weight:800;color:#ffd23f}
+button{font:600 1rem system-ui,sans-serif;border:0;border-radius:99px;padding:8px 16px;background:#332b6b;color:#fff;cursor:pointer}
+button.icon{width:44px;height:44px;padding:0;display:grid;place-items:center;flex:none}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 16px}
+nav button.on{background:#ffd23f;color:#221c4d}
+section{padding:0 16px 8px}
+.head{display:flex;justify-content:space-between;align-items:center}
+h2{font-size:1.15rem}
+.row{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:4px 4px 10px}
+.row .card{flex:0 0 132px;scroll-snap-align:start}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px}
+.card{aspect-ratio:1;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:12px 8px;color:#fff;text-decoration:none;text-align:center;font-weight:700;font-size:.9rem;box-shadow:inset 0 -48px 40px -20px #0008}
+.card b{font-size:3.2rem;margin-top:8px}
+.card:focus-visible,.card:hover{outline:3px solid #ffd23f}
+#panel{position:fixed;inset:0;z-index:5;background:#161233;overflow-y:auto}
+#panel[hidden]{display:none}
+#search{flex:1;min-width:0;padding:11px 18px;border:0;border-radius:99px;font-size:1rem}
+#results{padding:16px}
+footer{text-align:center;padding:24px;opacity:.6}
+.shine{background:linear-gradient(110deg,#ffd23f 40%,#fff 50%,#ffd23f 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.5s linear infinite}
+@keyframes shine{from{background-position:100% 0}to{background-position:-66% 0}}
+</style>
 </head>
 <body>
 <header>
-  <a class="logo" href="./">⚡ ZapPlay</a>
-  <input id="search" type="search" placeholder="Search games" aria-label="Search games">
+<span class="logo">⚡ <span class="shine">ZapPlay</span></span>
+<button class="icon" id="open" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></button>
 </header>
 <nav id="cats" aria-label="Categories"></nav>
-<main>
-  <div id="grid"></div>
-  <p id="empty" hidden>No games found. Try another name.</p>
-</main>
-<footer>© <span id="year"></span> ZapPlay</footer>
-<script src="script.js"></script>
+<main id="main"></main>
+<div id="panel" role="dialog" aria-modal="true" aria-label="Search games" hidden>
+<div class="bar"><input id="search" type="search" placeholder="Search 100 games" aria-label="Search games"><button class="icon" id="close" aria-label="Close search">✕</button></div>
+<div id="results" class="grid"></div>
+</div>
+<footer>© ZapPlay</footer>
+<script>
+// 100 games: Water Sort + 4 mini games (in game.html) with different themes and levels
+const games = [{ name: "Water Sort", icon: "🧪", type: "Puzzle", color: "#1677d9", url: "water-sort.html" }];
+const themes = [["Fruit","🍎"],["Animal","🐶"],["Ocean","🐠"],["Space","🚀"],["Food","🍕"],["Sports","⚽"],["Vehicle","🚗"],["Nature","🌸"],["Music","🎸"],["Bug","🐞"]];
+const colors = ["#1f9d57","#d9771a","#d63b4a","#7a4fd6","#0f8f99","#c2438c"];
+function add(name, icon, type, query) {
+  games.push({ name, icon, type, color: colors[games.length % colors.length], url: "game.html?" + query });
+}
+themes.forEach(([theme, icon], t) => {
+  ["Easy","Medium","Hard"].forEach((level, i) => {
+    add(`${theme} Memory ${level}`, icon, "Puzzle", `g=memory&t=${t}&n=${i + 1}`);
+    add(`${theme} Catch ${level}`, icon, "Arcade", `g=catch&t=${t}&n=${i + 1}`);
+  });
+});
+[["Plus","➕"],["Minus","➖"],["Times","✖️"],["Divide","➗"]].forEach(([op, icon], o) => {
+  for (let n = 1; n <= 5; n++) add(`${op} Quiz ${n}`, icon, "Math", `g=math&t=${o}&n=${n}`);
+});
+for (let n = 1; n <= 19; n++) add(`Number Hunt ${n}`, "🔢", "Brain", `g=hunt&n=${n}`);
+
+const $ = id => document.getElementById(id);
+const card = g => `<a class="card" style="background-color:${g.color}" href="${g.url}"><b>${g.icon}</b>${g.name}</a>`;
+const types = [...new Set(games.map(g => g.type))];
+function show(type) {
+  if (type === "All") {
+    $("main").innerHTML = types.map(t => `<section><div class="head"><h2>${t}</h2><button data-type="${t}">See all</button></div>
+      <div class="row">${games.filter(g => g.type === t).slice(0, 8).map(card).join("")}</div></section>`).join("");
+  } else {
+    $("main").innerHTML = `<section><h2>${type}</h2><div class="grid">${games.filter(g => g.type === type).map(card).join("")}</div></section>`;
+  }
+  [...$("cats").children].forEach(b => b.classList.toggle("on", b.textContent === type));
+  scrollTo(0, 0);
+}
+$("cats").innerHTML = ["All", ...types].map(t => `<button data-type="${t}">${t}</button>`).join("");
+document.addEventListener("click", e => { if (e.target.dataset.type) show(e.target.dataset.type); });
+function find() {
+  const text = $("search").value.trim().toLowerCase();
+  const list = games.filter(g => g.name.toLowerCase().includes(text));
+  $("results").innerHTML = list.map(card).join("") || "<p>No games found. Try another name.</p>";
+}
+const closePanel = () => { $("panel").hidden = true; document.body.style.overflow = ""; $("open").focus(); };
+$("open").onclick = () => { $("panel").hidden = false; document.body.style.overflow = "hidden"; $("search").value = ""; find(); $("search").focus(); };
+$("close").onclick = closePanel;
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("panel").hidden) closePanel(); });
+$("search").oninput = find;
+show("All");
+</script>
 </body>
 </html>

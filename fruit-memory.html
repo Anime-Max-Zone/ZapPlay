@@ -37,11 +37,19 @@ footer{opacity:.7;font-size:.8rem}
 .screen .gear{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px))}
 #settings{z-index:8;background:#161233f2}
 #info.low{background:#d63b4a}
-#levels{display:grid;grid-template-columns:repeat(10,min(8.6vw,5.4vh,44px));grid-auto-rows:min(8.6vw,5.4vh,44px);gap:4px}
-#levels button{padding:0;border-radius:8px;font-size:min(3.2vw,2vh,15px)}
-#levels button:disabled{opacity:.35;cursor:default}
-#levels .now{background:#ffd23f;color:#221c4d}
-#home .big{font-size:min(3.5rem,8vh)}
+.screen .play{background:linear-gradient(#ffd84d,#ffab1a);color:#221c4d;box-shadow:0 5px 0 #0006;font-size:1.6rem}
+#levels{display:grid;grid-template-columns:repeat(4,min(19vw,11vh,88px));grid-auto-rows:min(21vw,12vh,96px);gap:min(3vw,1.6vh,14px)}
+.lv{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:0;border-radius:18px;background:linear-gradient(160deg,#7b66ee,#43339f);border:2px solid #ffffff40;box-shadow:0 5px 0 #0007,inset 0 2px 0 #fff4}
+.lv b{font-size:min(7vw,4vh,30px)}
+.lv small{font-size:min(3vw,1.7vh,13px);color:#ffd23f}
+.lv.won{background:linear-gradient(160deg,#2fc57a,#14764c)}
+.lv.now{background:linear-gradient(160deg,#ffd84d,#ff9f1a);color:#221c4d;animation:pulse 1.2s ease-in-out infinite}
+.lv.now small{color:#221c4d}
+.lv.locked{background:#2a2358;box-shadow:0 5px 0 #0007;opacity:.65;cursor:default}
+@keyframes pulse{50%{scale:1.07}}
+.pager{display:flex;align-items:center;gap:18px}
+.pager button{width:44px;height:44px;font-size:1.6rem}
+.pager button:disabled{opacity:.3}
 </style>
 <style>html,body{touch-action:pan-x pan-y}button,a{touch-action:manipulation}</style>
 <script>
@@ -61,8 +69,14 @@ addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive
 <a class="back" href="index.html" aria-label="Back to ZapPlay"></a>
 <button class="restart gear corner" aria-label="Settings">⚙</button>
 <div class="big">🍓</div><h1>Fruit Memory</h1>
-<div id="levels"></div>
+<button class="main play" id="play">▶ Play</button>
 <footer>Powered by ZapPlay</footer>
+</div>
+<div id="map" class="screen" hidden>
+<button class="back" id="mapBack" aria-label="Back"></button>
+<h1>Select Level</h1>
+<div id="levels"></div>
+<div class="pager"><button id="prev" aria-label="Previous levels">‹</button><b id="range"></b><button id="next" aria-label="Next levels">›</button></div>
 </div>
 <div id="settings" class="screen" role="dialog" aria-modal="true" aria-label="Settings" hidden>
 <h1>Settings</h1><button class="main" id="sfx"></button><button class="main" id="music"></button><button class="main" id="done">Close</button>
@@ -70,7 +84,7 @@ addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive
 <div id="win" class="screen" role="dialog" aria-modal="true" hidden>
 <div class="big">🎉</div><h1 id="winTitle">You won!</h1><p id="result"></p>
 <button class="main" id="again">Play again</button>
-<button class="main" id="home2">Home</button>
+<button class="main" id="home2">Levels</button>
 </div>
 <script>
 const $ = id => document.getElementById(id), board = $("board"), area = $("area");
@@ -103,15 +117,23 @@ function unlock(n) {
   unlocked = Math.max(unlocked, n);
   try { localStorage.setItem("zpFruitLevel", unlocked); } catch (e) {}
 }
+let page = 0; // 20 levels per page
 function drawLevels() {
   $("levels").innerHTML = "";
-  for (let n = 1; n <= 100; n++) {
+  for (let n = page * 20 + 1; n <= page * 20 + 20; n++) {
     const b = document.createElement("button");
-    b.textContent = n; b.disabled = n > unlocked;
-    b.className = n === unlocked ? "now" : "";
-    b.onclick = () => { level = n; $("home").hidden = true; start(); };
+    const state = n < unlocked ? "won" : n === unlocked ? "now" : "locked";
+    b.className = "lv " + state; b.disabled = n > unlocked;
+    b.innerHTML = `<b>${n}</b><small>${state === "won" ? "★★★" : state === "now" ? "▶ " + limitFor(n) + "s" : "🔒"}</small>`;
+    b.onclick = () => { level = n; $("map").hidden = true; start(); };
     $("levels").appendChild(b);
   }
+  $("range").textContent = `${page * 20 + 1} – ${page * 20 + 20}`;
+  $("prev").disabled = page === 0; $("next").disabled = page === 4;
+}
+function showMap() {
+  stop(); page = Math.floor((unlocked - 1) / 20); drawLevels();
+  $("win").hidden = true; $("home").hidden = true; $("map").hidden = false;
 }
 function finish(title, text) {
   const passed = found === pairsFor(level);
@@ -197,14 +219,15 @@ function labels() {
 document.querySelectorAll(".gear").forEach(b => b.onclick = () => $("settings").hidden = false);
 $("done").onclick = () => $("settings").hidden = true;
 labels();
-function home() { stop(); drawLevels(); $("win").hidden = true; $("home").hidden = false; }
-$("menu").onclick = $("home2").onclick = home;
+$("menu").onclick = $("home2").onclick = $("play").onclick = showMap;
+$("mapBack").onclick = () => { $("map").hidden = true; $("home").hidden = false; };
+$("prev").onclick = () => { page--; drawLevels(); };
+$("next").onclick = () => { page++; drawLevels(); };
 $("restart").onclick = start;
 $("again").onclick = () => {
   if (found === pairsFor(level) && level < 100) level++;
   start();
 };
-drawLevels();
 new ResizeObserver(fit).observe(area);
 document.addEventListener("gesturestart", e => e.preventDefault());
 </script>

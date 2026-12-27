@@ -47,6 +47,16 @@ footer{text-align:center;padding:24px;opacity:.6}
 @keyframes spin{to{transform:rotate(360deg)}}
 @keyframes zap{from{scale:0;rotate:-40deg}70%{scale:1.2}}
 @keyframes out{to{opacity:0;visibility:hidden}}
+body{background:#1094cc;min-height:100vh}
+nav#cats{position:sticky;top:68px;z-index:3;background:#221c4d;padding:6px 12px 12px}
+#cats button{flex:none}
+main{max-width:960px;margin:auto;padding:14px 12px 0}
+.mosaic{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(min-width:700px){.mosaic{grid-template-columns:repeat(6,1fr)}}
+.card{min-width:0;border:6px solid #1a86b8;border-radius:20px;font-size:.75rem;padding:6px 4px;box-shadow:0 0 14px #0006;transition:transform .15s}
+.card:active{transform:scale(.94)}
+.card b{position:absolute;inset:0;display:grid;place-items:center;margin:0 0 12px;font-size:2.8rem;z-index:-2;text-shadow:none}
+.card{background-image:linear-gradient(160deg,#ffffff55,transparent 45%,#0005)}
 </style>
 <style>html,body{touch-action:pan-x pan-y}button,a{touch-action:manipulation}</style>
 <script>
@@ -100,6 +110,60 @@ games.find(g => g.name === "Vehicle Memory").url = "vehicle-memory.html";
 games.find(g => g.name === "Nature Memory").url = "nature-memory.html";
 games.find(g => g.name === "Music Memory").url = "music-memory.html";
 games.find(g => g.name === "Bug Memory").url = "bug-memory.html";
+games.find(g => g.name === "Snake").url = "snake.html";
+games.find(g => g.name === "Car Race").url = "car-race.html";
+games.splice(1, 0, { name: "Zap Runner", icon: "🏃", type: "Arcade", color: "#d9771a", url: "zap-runner.html" });
+games.find(g => g.name === "Bubble Shooter").url = "bubble-shooter.html";
+games.find(g => g.name === "Carrom").url = "carrom.html";
+games.find(g => g.name === "Fruit Catch").url = "fruit-catch.html";
+games.find(g => g.name === "Animal Catch").url = "animal-catch.html";
+games.find(g => g.name === "Ocean Catch").url = "ocean-catch.html";
+games.find(g => g.name === "Space Catch").url = "space-catch.html";
+games.find(g => g.name === "Food Catch").url = "food-catch.html";
+games.find(g => g.name === "Sports Catch").url = "sports-catch.html";
+games.find(g => g.name === "Vehicle Catch").url = "vehicle-catch.html";
+games.find(g => g.name === "Nature Catch").url = "nature-catch.html";
+games.find(g => g.name === "Music Catch").url = "music-catch.html";
+games.find(g => g.name === "Bug Catch").url = "bug-catch.html";
+games.splice(1, 0, { name: "Piano Tap", icon: "🎹", type: "Arcade", color: "#8b5cf6", url: "piano-tap.html" });
+games.splice(1, 0, { name: "Air Hockey", icon: "🏒", type: "Arcade", color: "#1677d9", url: "air-hockey.html" });
+games.splice(1, 0, { name: "Color Jump", icon: "🎨", type: "Arcade", color: "#d9366b", url: "color-jump.html" });
+games.splice(1, 0, { name: "Penalty Kick", icon: "⚽", type: "Arcade", color: "#1f9d57", url: "penalty-kick.html" });
+// GameMonetize games: name | game id | category
+games.splice(1, 0, ...`Puffer Bankshot|38way62h4ifysn6fyand4e1ztdv0m0a7|Puzzle
+Tumblehorn Rush|h6sn2d7scx7lj0lr9d6e4rysvmlu1ib6|Arcade
+Cube 2048|d9835z6ozcwf839886y2tcklpxu3cvvc|Puzzle
+Highway Toofan|npvpttynailgpi3a2llwgnfasdz56rbr|Racing
+Duststamp Rally|p3v5xts00qn5e6eb5q5zz6cjuif23wtv|Racing
+Clockwork Cargo|th01a4dsz3ex4am8r57ltyljbe84pyhe|Puzzle
+Sugar Fiesta Match 3|zgal5pzn9w2z81e08ss0d4nq12dkci6u|Puzzle
+Egg Haul|il8dymq3sm9z1yer1ekj5x7rvjxxld3i|Adventure
+Rusty Rescue|577ngrouup5qeah3gmze4ccra6qkcbpa|Arcade
+Excavator Simulator|sh6hdmud1q0obzew4nzy8pdxdrxif4ka|Adventure
+City Coach Bus|7sehvk61r4boo69yh6i61aad5i6rxezw|Racing
+Santa Noel|d614ujwym7kpedigtaqo6v596daqgjkm|Puzzle
+Bumblebud Trails|e0l7dhihk2pc08sskrna77712si8gh27|Puzzle
+Bao Basket Hop|rkbxfgrfhm96qjt007rf36oq2ak15jgn|Arcade
+Bunny Dash|lpieqwap1hy7nrasusnkla5lynir6xjm|Arcade
+Color Santa Claus|k45m81hk753tpmo02ritx7hpssqlolus|Puzzle
+Fruit Frenzy 2|pfjvey1rz5ip5a2nilnl7t7qthm1u9xf|Puzzle
+Car Drift 3|9w5u2qwr5910n0mufl2z9ros0hmmzvwu|Racing
+Eat the Desert|tr5zv1s5wzuporiyw0hr57ocxo7uukj3|Arcade
+Donut Tycoon|ui9zyr4pb9tjmwfz1dm8kcknow47x0nl|Arcade
+Smolossus|rbbweq3h614du80pqb4676m4i1p4fhdz|Arcade
+Sandloom|fu0wqvnscrgh70myc6r52itxp7os22s8|Puzzle
+Santa Wood Cutter 3|df1osyz8x0kij9emdya4mdy2yodsx1s1|Arcade
+Ice Breaker|mdu933641j8u4ymc4h4wonny4xizevut|Arcade
+Element Blast 2027|ji3gnc5vcjifndk94lp0qf5v8bznrpim|Puzzle
+Turtle Tile Cove|w7wuvur0gh6k142t0icg4yhzybqiqc6e|Puzzle
+Cars Paint|5qfikf0pby9wuxc1oiif6s7wn3rk7jso|Arcade
+Cannonball Crew|5oi150700l7pshpa0r4f7wwi04okab8y|Arcade
+Volley Blitz|g8lktiek8rqv3ltk4ocd1ii5f1y4a4e2|Sports
+Cube Puzzle|r5cut16fhlsr5io47khf1ahtbdq5bk6e|Puzzle`.split("\n").map((line, i) => {
+  const [name, id, type] = line.split("|");
+  return { name, type, icon: "🎮", color: colors[i % colors.length], url: `play.html?g=${id}&n=${encodeURIComponent(name)}`,
+    poster: `https://img.gamemonetize.com/${id}/512x384.jpg` };
+}));
 let toastTimer;
 document.addEventListener("click", e => {
   const link = e.target.closest('a[href="#soon"]');
@@ -119,20 +183,18 @@ const slug = name => name.toLowerCase().replace(/ /g, "-");
 document.addEventListener("error", e => {
   if (e.target.dataset && e.target.dataset.poster) e.target.hidden = true;
 }, true);
-const card = g => `<a class="card" style="background-color:${g.color}" href="${g.url}"><img src="poster/${slug(g.name)}.png" data-poster="${g.name}" alt="">${g.name}</a>`;
+const card = g => `<a class="card" style="background-color:${g.color}" href="${g.url}"><b>${g.icon}</b><img src="${g.poster || "poster/" + slug(g.name) + ".png"}" loading="lazy" data-poster="${g.name}" alt="">${g.name}</a>`;
 const types = [...new Set(games.map(g => g.type))];
+const icons = { All: "🔥", Arcade: "🕹️", Puzzle: "🧩", Brain: "🧠", Math: "➗", Racing: "🏎️", Sports: "⚽", Adventure: "🗺️" };
+const titles = { All: "Play now", Arcade: "Arcade games", Puzzle: "Puzzle games", Brain: "Brain games", Math: "Math games" };
 function show(type) {
-  if (type === "All") {
-    $("main").innerHTML = types.map(t => `<section><div class="head"><h2>${t}</h2><button data-type="${t}">See all</button></div>
-      <div class="row">${games.filter(g => g.type === t).slice(0, 8).map(card).join("")}</div></section>`).join("");
-  } else {
-    $("main").innerHTML = `<section><h2>${type}</h2><div class="grid">${games.filter(g => g.type === type).map(card).join("")}</div></section>`;
-  }
-  [...$("cats").children].forEach(b => b.classList.toggle("on", b.textContent === type));
+  const list = games.filter(g => type === "All" || g.type === type).sort((a, b) => (a.url === "#soon") - (b.url === "#soon"));
+  $("main").innerHTML = `<div class="mosaic">${list.map(card).join("")}</div>`;
+  [...$("cats").children].forEach(b => b.classList.toggle("on", b.dataset.type === type));
   scrollTo(0, 0);
 }
-$("cats").innerHTML = ["All", ...types].map(t => `<button data-type="${t}">${t}</button>`).join("");
-document.addEventListener("click", e => { if (e.target.dataset.type) show(e.target.dataset.type); });
+$("cats").innerHTML = ["All", ...types].map(t => `<button data-type="${t}">${icons[t] || "🎮"} ${t}</button>`).join("");
+document.addEventListener("click", e => { const b = e.target.closest("[data-type]"); if (b) show(b.dataset.type); });
 function find() {
   const text = $("search").value.trim().toLowerCase();
   const list = games.filter(g => g.name.toLowerCase().includes(text));

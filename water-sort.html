@@ -296,16 +296,24 @@ $('play').onclick=()=>{$('home').hidden=true;tone(500,900,0,.15,.2)};
 goHome();
 addEventListener('resize',layout);
 newLevel();requestAnimationFrame(frame);
-const notes=[262,330,392,440,392,330,294,349,440,523,440,349];
-let beat=0,timer;
-function playMusic(){
-  if(!timer)timer=setInterval(()=>{
-    if(!set.music||document.hidden)return;
-    const f=notes[beat++%notes.length];tone(f,f,0,.7,.05,true);
-  },420);
+// Background music: starts on load if the browser allows it, otherwise on the first tap
+const notes = [262,392,523,0,330,494,659,0,294,440,587,0];
+let mac, beatNo = 0;
+function playMusic() {
+  try { mac = mac || new AudioContext(); mac.resume(); } catch (e) {}
 }
-addEventListener('pointerdown',playMusic);
-addEventListener('keydown',playMusic);
+["pointerdown", "keydown", "touchend", "click"].forEach(t => addEventListener(t, playMusic, true));
+playMusic();
+setInterval(() => {
+  if (!mac || mac.state !== "running" || !set.music || document.hidden) return;
+  const f = notes[beatNo++ % notes.length];
+  if (!f) return;
+  const o = mac.createOscillator(), g = mac.createGain(), t = mac.currentTime;
+  o.type = "sine"; o.frequency.value = f;
+  g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(0.06, t + .03);
+  g.gain.exponentialRampToValueAtTime(.001, t + 1.2);
+  o.connect(g).connect(mac.destination); o.start(t); o.stop(t + 1.2);
+}, 520);
 function labels(){
   $('sfx').textContent='Sound: '+(set.sfx?'On':'Off');
   $('music').textContent='Music: '+(set.music?'On':'Off');

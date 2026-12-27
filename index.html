@@ -91,6 +91,15 @@ function add(name, icon, type) {
 [["Plus","➕"],["Minus","➖"],["Times","✖️"],["Divide","➗"]].forEach(([op, icon]) => add(`${op} Quiz`, icon, "Math"));
 games.find(g => g.name === "2048").url = "2048.html";
 games.find(g => g.name === "Fruit Memory").url = "fruit-memory.html";
+games.find(g => g.name === "Animal Memory").url = "animal-memory.html";
+games.find(g => g.name === "Ocean Memory").url = "ocean-memory.html";
+games.find(g => g.name === "Space Memory").url = "space-memory.html";
+games.find(g => g.name === "Food Memory").url = "food-memory.html";
+games.find(g => g.name === "Sports Memory").url = "sports-memory.html";
+games.find(g => g.name === "Vehicle Memory").url = "vehicle-memory.html";
+games.find(g => g.name === "Nature Memory").url = "nature-memory.html";
+games.find(g => g.name === "Music Memory").url = "music-memory.html";
+games.find(g => g.name === "Bug Memory").url = "bug-memory.html";
 let toastTimer;
 document.addEventListener("click", e => {
   const link = e.target.closest('a[href="#soon"]');

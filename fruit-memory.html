@@ -37,6 +37,11 @@ footer{opacity:.7;font-size:.8rem}
 .screen .gear{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px))}
 #settings{z-index:8;background:#161233f2}
 #info.low{background:#d63b4a}
+#levels{display:grid;grid-template-columns:repeat(10,min(8.6vw,5.4vh,44px));grid-auto-rows:min(8.6vw,5.4vh,44px);gap:4px}
+#levels button{padding:0;border-radius:8px;font-size:min(3.2vw,2vh,15px)}
+#levels button:disabled{opacity:.35;cursor:default}
+#levels .now{background:#ffd23f;color:#221c4d}
+#home .big{font-size:min(3.5rem,8vh)}
 </style>
 <style>html,body{touch-action:pan-x pan-y}button,a{touch-action:manipulation}</style>
 <script>
@@ -56,9 +61,7 @@ addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive
 <a class="back" href="index.html" aria-label="Back to ZapPlay"></a>
 <button class="restart gear corner" aria-label="Settings">⚙</button>
 <div class="big">🍓</div><h1>Fruit Memory</h1>
-<button class="main" data-l="0">Easy · 60s</button>
-<button class="main" data-l="1">Medium · 75s</button>
-<button class="main" data-l="2">Hard · 100s</button>
+<div id="levels"></div>
 <footer>Powered by ZapPlay</footer>
 </div>
 <div id="settings" class="screen" role="dialog" aria-modal="true" aria-label="Settings" hidden>
@@ -72,10 +75,15 @@ addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive
 <script>
 const $ = id => document.getElementById(id), board = $("board"), area = $("area");
 const fruits = ["🍎","🍌","🍇","🍉","🍓","🍒","🥝","🍍","🍑","🍋"];
-const levels = [[3, 4], [4, 4], [4, 5]], limits = [60, 75, 100];
+const sizes = { 3: [2, 3], 4: [2, 4], 5: [2, 5], 6: [3, 4], 7: [3, 5], 8: [4, 4], 9: [3, 6], 10: [4, 5] };
+// More pairs every 10 levels, and less time per pair as the level rises
+const pairsFor = n => Math.min(10, 3 + Math.floor((n - 1) / 10));
+const limitFor = n => Math.round(pairsFor(n) * (10 - 5 * (n - 1) / 99));
+let unlocked = 1;
+try { unlocked = Math.min(100, +localStorage.getItem("zpFruitLevel") || 1); } catch (e) {}
 const set = { sfx: true, music: true };
 try { Object.assign(set, JSON.parse(localStorage.getItem("zpFruitSet"))); } catch (e) {}
-let level = 0, open = [], found = 0, moves = 0, secs = 0, clock, wait, ac;
+let level = 1, open = [], found = 0, moves = 0, secs = 0, clock, wait, ac;
 document.querySelectorAll(".back").forEach(b => b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>');
 function beep(f, at = 0) {
   if (!set.sfx) return;
@@ -87,11 +95,27 @@ function beep(f, at = 0) {
   } catch (e) {}
 }
 function stats() {
-  const left = limits[level] - secs;
-  $("info").textContent = `Moves ${moves} · Time left ${left}s`;
+  const left = limitFor(level) - secs;
+  $("info").textContent = `Level ${level} · Moves ${moves} · ${left}s`;
   $("info").classList.toggle("low", left <= 10);
 }
+function unlock(n) {
+  unlocked = Math.max(unlocked, n);
+  try { localStorage.setItem("zpFruitLevel", unlocked); } catch (e) {}
+}
+function drawLevels() {
+  $("levels").innerHTML = "";
+  for (let n = 1; n <= 100; n++) {
+    const b = document.createElement("button");
+    b.textContent = n; b.disabled = n > unlocked;
+    b.className = n === unlocked ? "now" : "";
+    b.onclick = () => { level = n; $("home").hidden = true; start(); };
+    $("levels").appendChild(b);
+  }
+}
 function finish(title, text) {
+  const passed = found === pairsFor(level);
+  $("again").textContent = !passed ? "Try again" : level < 100 ? "Next level" : "Play again";
   stop();
   open = [null, null]; // lock the cards
   wait = setTimeout(() => { $("winTitle").textContent = title; $("result").textContent = text; $("win").hidden = false; }, 700);
@@ -99,10 +123,10 @@ function finish(title, text) {
 function tick() {
   if (!$("settings").hidden || document.hidden) return;
   secs++; stats();
-  if (secs >= limits[level]) finish("Time up!", `You found ${found} pairs`);
+  if (secs >= limitFor(level)) finish("Time up!", `You found ${found} pairs`);
 }
 function fit() {
-  let [cols, rows] = levels[level];
+  let [cols, rows] = sizes[pairsFor(level)];
   if (area.clientWidth > area.clientHeight && cols !== rows) [cols, rows] = [rows, cols];
   const size = Math.floor(Math.max(30, Math.min((area.clientWidth - 8 * (cols - 1)) / cols, (area.clientHeight - 8 * (rows - 1) - 6) / rows, 120)));
   board.style.gridTemplateColumns = `repeat(${cols},${size}px)`;
@@ -112,7 +136,7 @@ function fit() {
 function stop() { clearInterval(clock); clearTimeout(wait); clock = null; }
 function start() {
   stop();
-  const [c, r] = levels[level], pick = fruits.slice(0, c * r / 2);
+  const pick = fruits.slice(0, pairsFor(level));
   const deck = [...pick, ...pick].map(f => [Math.random(), f]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
   open = []; found = moves = secs = 0; stats();
   board.innerHTML = "";
@@ -135,7 +159,10 @@ function flip(b, fruit, pairs) {
   if (open[0][1] === fruit) {
     open.forEach(x => x[0].classList.add("done"));
     open = []; beep(660, .1); beep(880, .2);
-    if (++found === pairs) finish("You won!", `${moves} moves in ${secs} seconds`);
+    if (++found === pairs) {
+      if (level < 100) unlock(level + 1);
+      finish(`Level ${level} complete!`, `${moves} moves in ${secs} seconds`);
+    }
   } else wait = setTimeout(() => {
     open.forEach(x => { x[0].classList.remove("open"); x[0].setAttribute("aria-label", "Hidden card"); });
     open = [];
@@ -170,10 +197,14 @@ function labels() {
 document.querySelectorAll(".gear").forEach(b => b.onclick = () => $("settings").hidden = false);
 $("done").onclick = () => $("settings").hidden = true;
 labels();
-function home() { stop(); $("win").hidden = true; $("home").hidden = false; }
-document.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { level = +b.dataset.l; $("home").hidden = true; start(); });
+function home() { stop(); drawLevels(); $("win").hidden = true; $("home").hidden = false; }
 $("menu").onclick = $("home2").onclick = home;
-$("restart").onclick = $("again").onclick = start;
+$("restart").onclick = start;
+$("again").onclick = () => {
+  if (found === pairsFor(level) && level < 100) level++;
+  start();
+};
+drawLevels();
 new ResizeObserver(fit).observe(area);
 document.addEventListener("gesturestart", e => e.preventDefault());
 </script>

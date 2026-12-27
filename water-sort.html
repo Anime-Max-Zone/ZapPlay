@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Water Sort</title>
 <link rel="icon" href="favicon.ico" sizes="48x48">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -46,6 +46,13 @@ button:focus-visible{outline:3px solid #ffc61a;outline-offset:2px}
 h1,#home h2{color:#ffd23f}
 #info{color:#ffd23f}
 </style>
+<style>html,body{touch-action:pan-x pan-y}button,a{touch-action:manipulation}</style>
+<script>
+// Block pinch and Ctrl+wheel zoom
+["gesturestart","gesturechange"].forEach(t => document.addEventListener(t, e => e.preventDefault()));
+document.addEventListener("touchmove", e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive: false });
+</script>
 </head>
 <body>
 <button id="toMenu" class="corner" aria-label="Back" style="left:12px;width:44px;height:44px;padding:0;border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button>

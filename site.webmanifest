@@ -1,0 +1,1 @@
+{"name": "ZapPlay", "short_name": "ZapPlay", "start_url": "./", "display": "standalone", "background_color": "#161233", "theme_color": "#221c4d", "icons": [{"src": "icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"}]}

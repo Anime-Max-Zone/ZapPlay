@@ -14,9 +14,7 @@
 <meta name="claude:search" content="A water sort puzzle game. Tap glass tubes to pour coloured water until each tube holds one colour. It has realistic pouring, tilting tubes, sound, undo and levels.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700&display=swap" rel="stylesheet">
 <style>
-:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg1:#d9eef0;--bg2:#9fc9d1;--ink:#0d2f3a;--btn:#fff;--glass:13,47,58}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg1:#164552;--bg2:#061a22;--ink:#e8fbff;--btn:#1d5361;--glass:220,250,255}}
-:root[data-theme=dark]{--bg1:#164552;--bg2:#061a22;--ink:#e8fbff;--btn:#1d5361;--glass:220,250,255}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg1:#2b2363;--bg2:#161233;--ink:#fff;--btn:#332b6b;--glass:220,225,255}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{background:radial-gradient(circle at 50% 30%,var(--bg1),var(--bg2));color:var(--ink);font-family:'Baloo 2',system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;user-select:none}
@@ -45,6 +43,8 @@ button:focus-visible{outline:3px solid #ffc61a;outline-offset:2px}
 .corner{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));font:700 1rem 'Baloo 2',system-ui,sans-serif;color:var(--ink);background:var(--btn);border-radius:12px;padding:8px 14px;text-decoration:none;box-shadow:0 3px 0 #0004}
 #back{left:12px;width:44px;height:44px;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center}#gear{right:12px}
 #settings{background:#0009;z-index:6}
+h1,#home h2{color:#ffd23f}
+#info{color:#ffd23f}
 </style>
 </head>
 <body>
@@ -205,8 +205,8 @@ function frame(time){
   pos.forEach((p,i)=>{
     if(!i||pos[i-1].y!==p.y){
       const xs=pos.filter(q=>q.y===p.y).map(q=>q.x),l=Math.min(...xs)-W,len=Math.max(...xs)+W-l;
-      g.fillStyle='#8a5a32';g.fillRect(l,p.y+H+7,len,10);
-      g.fillStyle='#c48a52';g.fillRect(l,p.y+H+5,len,4);
+      g.fillStyle='#4a3f99';g.fillRect(l,p.y+H+7,len,10);
+      g.fillStyle='#ffd23f';g.fillRect(l,p.y+H+5,len,4);
     }
     g.fillStyle='#0004';g.beginPath();g.ellipse(p.x,p.y+H+7,W*.65,6,0,0,7);g.fill();
   });

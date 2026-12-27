@@ -41,6 +41,12 @@ footer{margin-top:auto;opacity:.7;font-size:.85rem}
 #home footer{position:absolute;bottom:14px}
 .cell,.tile{width:calc(100%/var(--n));height:calc(100%/var(--n))}
 .cell div,.tile div{font-size:calc(var(--s)/var(--n)/2.75)}
+.gear{width:44px;height:44px;padding:0;font-size:1.4rem;flex:none}
+#home>.gear{width:44px;padding:0;font-size:1.4rem;position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px))}
+#settings{position:fixed;inset:0;z-index:12;background:#000a;display:grid;place-items:center}
+#settings[hidden]{display:none}
+.panel{width:min(290px,85vw);background:#221c4d;border-radius:20px;padding:20px;display:flex;flex-direction:column;gap:12px;text-align:center}
+.panel h2{margin:0;color:#ffd23f}
 </style>
 <style>html,body{touch-action:pan-x pan-y}button,a{touch-action:manipulation}</style>
 <script>
@@ -51,14 +57,18 @@ addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive
 </script>
 </head>
 <body>
-<div class="bar"><button class="back" id="menu" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h1>2048</h1><button id="new">New game</button></div>
+<div class="bar"><button class="back" id="menu" aria-label="Back"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></button><h1>2048</h1><div style="display:flex;gap:8px;align-items:center"><button class="gear" aria-label="Settings">⚙</button><button id="new">New game</button></div></div>
 <div class="bar"><div class="score">Score<b id="score">0</b></div><div class="score">Best<b id="best">0</b></div><button id="undo">↶ Undo</button></div>
 <div id="board"><div id="grid"></div>
 <div id="msg" hidden><h2 id="title"></h2><button id="go"></button><button id="again">New game</button></div></div>
 <p>Swipe or use arrow keys to join equal tiles.</p>
 <footer>Powered by ZapPlay</footer>
+<div id="settings" role="dialog" aria-modal="true" aria-label="Settings" hidden>
+<div class="panel"><h2>Settings</h2><button id="sfx"></button><button id="music"></button><button id="done">Close</button></div>
+</div>
 <div id="home">
 <a class="back" href="index.html" aria-label="Back to ZapPlay"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg></a>
+<button class="gear corner" aria-label="Settings">⚙</button>
 <h1>2048</h1><p>Choose a level</p>
 <button data-n="5">Easy <small>5×5 board</small></button>
 <button data-n="4">Medium <small>4×4 board</small></button>
@@ -100,13 +110,16 @@ function save() {
   $("score").textContent = score; $("best").textContent = best; $("undo").disabled = !prev;
   try { localStorage.setItem("zp2048-" + N, JSON.stringify({ ...snapshot(), best })); } catch (e) {}
 }
-function beep(f) {
+const set = { sfx: true, music: true };
+try { Object.assign(set, JSON.parse(localStorage.getItem("zp2048set"))); } catch (e) {}
+function beep(f, len = .15, vol = .12, music = false) {
+  if (!music && !set.sfx) return;
   try {
     ac = ac || new AudioContext();
     const o = ac.createOscillator(), g = ac.createGain();
-    o.frequency.value = f; g.gain.setValueAtTime(.12, ac.currentTime);
-    g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .15);
-    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .15);
+    o.frequency.value = f; ac.resume(); g.gain.setValueAtTime(vol, ac.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + len);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + len);
   } catch (e) {}
 }
 const stuck = () => tiles.length === N * N && tiles.every(t => [[0, 1], [1, 0]].every(([y, x]) => at(t.r + y, t.c + x)?.v !== t.v));
@@ -117,7 +130,7 @@ function message(title, button, action) {
 }
 // 0 left, 1 right, 2 up, 3 down
 function move(dir) {
-  if (busy || !$("msg").hidden || !$("home").hidden) return;
+  if (busy || !$("settings").hidden || !$("msg").hidden || !$("home").hidden) return;
   const before = snapshot(), gone = [], grown = [];
   let moved = false;
   for (let i = 0; i < N; i++) {
@@ -179,6 +192,35 @@ addEventListener("pointerup", e => {
   if (Math.max(Math.abs(x), Math.abs(y)) > 24) move(Math.abs(x) > Math.abs(y) ? (x < 0 ? 0 : 1) : (y < 0 ? 2 : 3));
 });
 addEventListener("pointercancel", () => start = null);
+// Background music: starts on load if the browser allows it, otherwise on the first tap
+const notes = [220,330,440,330,262,392,523,392,196,294,392,294];
+let mac, beatNo = 0;
+function playMusic() {
+  try { mac = mac || new AudioContext(); mac.resume(); } catch (e) {}
+}
+["pointerdown", "keydown", "touchend", "click"].forEach(t => addEventListener(t, playMusic, true));
+playMusic();
+setInterval(() => {
+  if (!mac || mac.state !== "running" || !set.music || document.hidden) return;
+  const f = notes[beatNo++ % notes.length];
+  if (!f) return;
+  const o = mac.createOscillator(), g = mac.createGain(), t = mac.currentTime;
+  o.type = "triangle"; o.frequency.value = f;
+  g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(0.05, t + .03);
+  g.gain.exponentialRampToValueAtTime(.001, t + 0.45);
+  o.connect(g).connect(mac.destination); o.start(t); o.stop(t + 0.45);
+}, 300);
+function labels() {
+  $("sfx").textContent = "Sound: " + (set.sfx ? "On" : "Off");
+  $("music").textContent = "Music: " + (set.music ? "On" : "Off");
+}
+["sfx", "music"].forEach(k => $(k).onclick = () => {
+  set[k] = !set[k]; labels();
+  try { localStorage.setItem("zp2048set", JSON.stringify(set)); } catch (e) {}
+});
+document.querySelectorAll(".gear").forEach(b => b.onclick = () => $("settings").hidden = false);
+$("done").onclick = () => $("settings").hidden = true;
+labels();
 </script>
 </body>
 </html>

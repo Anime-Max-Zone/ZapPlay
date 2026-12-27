@@ -45,8 +45,11 @@ footer{text-align:center;padding:24px;opacity:.6}
 <nav id="cats" aria-label="Categories"></nav>
 <main id="main"></main>
 <div id="panel" role="dialog" aria-modal="true" aria-label="Search games" hidden>
-<div class="bar"><input id="search" type="search" placeholder="Search 100 games" aria-label="Search games"><button class="icon" id="close" aria-label="Close search">✕</button></div>
+<div class="bar"><input id="search" type="search" placeholder="Search games" aria-label="Search games"><button class="icon" id="close" aria-label="Close search">✕</button></div>
 <div id="results" class="grid"></div>
+</div>
+<div id="toast" role="status" hidden style="position:fixed;left:50%;transform:translateX(-50%);bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:9;width:max-content;max-width:90vw;background:#fff;color:#221c4d;border-radius:99px;padding:10px 20px 10px 12px;box-shadow:0 6px 24px #0008;font-weight:700">
+<span style="display:flex;gap:10px;align-items:center"><img src="favicon.svg" alt="" width="28" height="28"><span id="toastText"></span></span>
 </div>
 <footer>© ZapPlay</footer>
 <script>
@@ -68,6 +71,20 @@ themes.forEach(([theme, icon], t) => {
 });
 for (let n = 1; n <= 19; n++) add(`Number Hunt ${n}`, "🔢", "Brain", `g=hunt&n=${n}`);
 
+[["Snake","🐍","Arcade"],["Car Race","🏎️","Arcade"],["Bubble Shooter","🫧","Arcade"],["2048","🔲","Puzzle"],["Tic Tac Toe","❌","Brain"],["Chess","♟️","Brain"],["Ludo","🎲","Brain"],["Carrom","🎯","Arcade"]]
+  .forEach(([name, icon, type], i) => games.splice(1, 0, { name, icon, type, color: colors[i % colors.length], url: "#soon" }));
+let toastTimer;
+document.addEventListener("click", e => {
+  const link = e.target.closest('a[href="#soon"]');
+  if (!link) return;
+  e.preventDefault();
+  const toast = document.getElementById("toast");
+  document.getElementById("toastText").textContent = link.lastChild.textContent + ": Coming Soon...";
+  (link.closest("#panel") || document.body).appendChild(toast);
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
+});
 const $ = id => document.getElementById(id);
 const card = g => `<a class="card" style="background-color:${g.color}" href="${g.url}"><b>${g.icon}</b>${g.name}</a>`;
 const types = [...new Set(games.map(g => g.type))];

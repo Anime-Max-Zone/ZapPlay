@@ -88,38 +88,20 @@ setTimeout(() => document.getElementById("splash")?.remove(), 6000);
 <footer>© ZapPlay</footer>
 <script>
 const colors = ["#1f9d57","#d9771a","#d63b4a","#7a4fd6","#0f8f99","#c2438c"];
-const FEED = "https://gamemonetize.com/feed.php?format=0&platform=1&num=200&page=1";
+const FEED = "https://gamemonetize.com/feed.php?format=0&platform=1&links=1&num=200&page=1";
 // Only GameMonetize games are shown. This short list is used if the full feed cannot be loaded.
-const BACKUP = `Puffer Bankshot|38way62h4ifysn6fyand4e1ztdv0m0a7|Puzzle
-Tumblehorn Rush|h6sn2d7scx7lj0lr9d6e4rysvmlu1ib6|Arcade
-Cube 2048|d9835z6ozcwf839886y2tcklpxu3cvvc|Puzzle
-Highway Toofan|npvpttynailgpi3a2llwgnfasdz56rbr|Racing
-Duststamp Rally|p3v5xts00qn5e6eb5q5zz6cjuif23wtv|Racing
-Clockwork Cargo|th01a4dsz3ex4am8r57ltyljbe84pyhe|Puzzle
-Sugar Fiesta Match 3|zgal5pzn9w2z81e08ss0d4nq12dkci6u|Puzzle
-Egg Haul|il8dymq3sm9z1yer1ekj5x7rvjxxld3i|Adventure
-Rusty Rescue|577ngrouup5qeah3gmze4ccra6qkcbpa|Arcade
-Excavator Simulator|sh6hdmud1q0obzew4nzy8pdxdrxif4ka|Adventure
-City Coach Bus|7sehvk61r4boo69yh6i61aad5i6rxezw|Racing
-Santa Noel|d614ujwym7kpedigtaqo6v596daqgjkm|Puzzle
-Bumblebud Trails|e0l7dhihk2pc08sskrna77712si8gh27|Puzzle
-Bao Basket Hop|rkbxfgrfhm96qjt007rf36oq2ak15jgn|Arcade
-Bunny Dash|lpieqwap1hy7nrasusnkla5lynir6xjm|Arcade
-Color Santa Claus|k45m81hk753tpmo02ritx7hpssqlolus|Puzzle
-Fruit Frenzy 2|pfjvey1rz5ip5a2nilnl7t7qthm1u9xf|Puzzle
-Car Drift 3|9w5u2qwr5910n0mufl2z9ros0hmmzvwu|Racing
-Eat the Desert|tr5zv1s5wzuporiyw0hr57ocxo7uukj3|Arcade
-Donut Tycoon|ui9zyr4pb9tjmwfz1dm8kcknow47x0nl|Arcade
-Smolossus|rbbweq3h614du80pqb4676m4i1p4fhdz|Arcade
-Sandloom|fu0wqvnscrgh70myc6r52itxp7os22s8|Puzzle
-Santa Wood Cutter 3|df1osyz8x0kij9emdya4mdy2yodsx1s1|Arcade
-Ice Breaker|mdu933641j8u4ymc4h4wonny4xizevut|Arcade
-Element Blast 2027|ji3gnc5vcjifndk94lp0qf5v8bznrpim|Puzzle
-Turtle Tile Cove|w7wuvur0gh6k142t0icg4yhzybqiqc6e|Puzzle
-Cars Paint|5qfikf0pby9wuxc1oiif6s7wn3rk7jso|Arcade
-Cannonball Crew|5oi150700l7pshpa0r4f7wwi04okab8y|Arcade
-Volley Blitz|g8lktiek8rqv3ltk4ocd1ii5f1y4a4e2|Sports
-Cube Puzzle|r5cut16fhlsr5io47khf1ahtbdq5bk6e|Puzzle`.split("\n").map(line => {
+const BACKUP = `Shape Lab 3D|2u6apw6kjvby7ulba6nh4b1d9c2j4i5m|Puzzle
+Car Parking: ParkVerse|qgl6l10121ydiwvsjdrxa6tmy93yn2xn|Racing
+Traffic Tuners|iisu1u5h78nrg3t6ep756sl3i6slnlyw|Racing
+Car Ramp 3D|8uoyqyd0emp4bw6a0koue542dwtokbaa|Racing
+Chick Escape|mij5mql7zxo6fewnnvjb2to2ho7dpg5c|Adventure
+Rainbow Mower|qerdsyubn86lzr29n7x68bsmhlj7ujk0|Hypercasual
+Sand Crush: Grain Popping|q624fnxklbdl8sjvtcovlqt386nlmego|Puzzle
+TINY BALL 2|si3kn783venspzqwrmfg4blxv0gvv0on|Puzzle
+Cat Sort: Kitten Rescue|tlc9hpti5htbsd8txl9vhit1e5vea1lt|Puzzle
+Hexa Blast: Block Puzzle|e0it3lkul0nu23v7uzr4dwjhbxpb3ugk|Puzzle
+Leisure Golf|am9japtv0hgdvixrjcpu5upg2g1r0prf|Sports
+Jewel Jam: Color Sort|0xeshuaskpljl9aqzsp6tq2v6w5ad9q2|Puzzle`.split("\n").map(line => {
   const [title, id, category] = line.split("|");
   return { title, category, url: `https://html5.gamemonetize.co/${id}/`, thumb: `https://img.gamemonetize.com/${id}/512x384.jpg` };
 });

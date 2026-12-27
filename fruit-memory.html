@@ -34,6 +34,9 @@ button,a{font:700 1rem system-ui,sans-serif;border:0;border-radius:99px;backgrou
 footer{opacity:.7;font-size:.8rem}
 .restart svg{transition:transform .4s}
 .restart:active svg{transform:rotate(360deg)}
+.screen .gear{position:absolute;right:14px;top:calc(14px + env(safe-area-inset-top,0px))}
+#settings{z-index:8;background:#161233f2}
+#info.low{background:#d63b4a}
 </style>
 <style>html,body{touch-action:pan-x pan-y}button,a{touch-action:manipulation}</style>
 <script>
@@ -44,31 +47,38 @@ addEventListener("wheel", e => { if (e.ctrlKey) e.preventDefault(); }, { passive
 </script>
 </head>
 <body>
-<div class="bar"><button class="back" id="menu" aria-label="Back"></button><h1>Fruit Memory</h1><button class="restart" id="restart" aria-label="Restart"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg></button></div>
+<div class="bar"><button class="back" id="menu" aria-label="Back"></button><h1>Fruit Memory</h1><div style="display:flex;gap:8px"><button class="restart gear" aria-label="Settings">⚙</button><button class="restart" id="restart" aria-label="Restart"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 3v5h-5"/></svg></button></div></div>
 <p id="info" aria-live="polite"></p>
 <div id="area"><div id="board"></div></div>
 <footer>Powered by ZapPlay</footer>
 
 <div id="home" class="screen">
 <a class="back" href="index.html" aria-label="Back to ZapPlay"></a>
+<button class="restart gear corner" aria-label="Settings">⚙</button>
 <div class="big">🍓</div><h1>Fruit Memory</h1>
-<button class="main" data-l="0">Easy</button>
-<button class="main" data-l="1">Medium</button>
-<button class="main" data-l="2">Hard</button>
+<button class="main" data-l="0">Easy · 60s</button>
+<button class="main" data-l="1">Medium · 75s</button>
+<button class="main" data-l="2">Hard · 100s</button>
 <footer>Powered by ZapPlay</footer>
 </div>
+<div id="settings" class="screen" role="dialog" aria-modal="true" aria-label="Settings" hidden>
+<h1>Settings</h1><button class="main" id="sfx"></button><button class="main" id="music"></button><button class="main" id="done">Close</button>
+</div>
 <div id="win" class="screen" role="dialog" aria-modal="true" hidden>
-<div class="big">🎉</div><h1>You won!</h1><p id="result"></p>
+<div class="big">🎉</div><h1 id="winTitle">You won!</h1><p id="result"></p>
 <button class="main" id="again">Play again</button>
 <button class="main" id="home2">Home</button>
 </div>
 <script>
 const $ = id => document.getElementById(id), board = $("board"), area = $("area");
 const fruits = ["🍎","🍌","🍇","🍉","🍓","🍒","🥝","🍍","🍑","🍋"];
-const levels = [[3, 4], [4, 4], [4, 5]];
+const levels = [[3, 4], [4, 4], [4, 5]], limits = [60, 75, 100];
+const set = { sfx: true, music: true };
+try { Object.assign(set, JSON.parse(localStorage.getItem("zpFruitSet"))); } catch (e) {}
 let level = 0, open = [], found = 0, moves = 0, secs = 0, clock, wait, ac;
 document.querySelectorAll(".back").forEach(b => b.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 5l-7 7 7 7"/></svg>');
 function beep(f, at = 0) {
+  if (!set.sfx) return;
   try {
     ac = ac || new AudioContext();
     const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + at;
@@ -76,7 +86,21 @@ function beep(f, at = 0) {
     o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .15);
   } catch (e) {}
 }
-const stats = () => $("info").textContent = `Moves ${moves} · Time ${secs}s`;
+function stats() {
+  const left = limits[level] - secs;
+  $("info").textContent = `Moves ${moves} · Time left ${left}s`;
+  $("info").classList.toggle("low", left <= 10);
+}
+function finish(title, text) {
+  stop();
+  open = [null, null]; // lock the cards
+  wait = setTimeout(() => { $("winTitle").textContent = title; $("result").textContent = text; $("win").hidden = false; }, 700);
+}
+function tick() {
+  if (!$("settings").hidden || document.hidden) return;
+  secs++; stats();
+  if (secs >= limits[level]) finish("Time up!", `You found ${found} pairs`);
+}
 function fit() {
   let [cols, rows] = levels[level];
   if (area.clientWidth > area.clientHeight && cols !== rows) [cols, rows] = [rows, cols];
@@ -103,7 +127,7 @@ function start() {
 }
 function flip(b, fruit, pairs) {
   if (open.length > 1 || b.classList.contains("open")) return;
-  clock = clock || setInterval(() => { secs++; stats(); }, 1000);
+  clock = clock || setInterval(tick, 1000);
   b.classList.add("open"); b.setAttribute("aria-label", fruit); beep(440);
   open.push([b, fruit]);
   if (open.length < 2) return;
@@ -111,15 +135,41 @@ function flip(b, fruit, pairs) {
   if (open[0][1] === fruit) {
     open.forEach(x => x[0].classList.add("done"));
     open = []; beep(660, .1); beep(880, .2);
-    if (++found === pairs) {
-      stop();
-      wait = setTimeout(() => { $("result").textContent = `${moves} moves in ${secs} seconds`; $("win").hidden = false; }, 700);
-    }
+    if (++found === pairs) finish("You won!", `${moves} moves in ${secs} seconds`);
   } else wait = setTimeout(() => {
     open.forEach(x => { x[0].classList.remove("open"); x[0].setAttribute("aria-label", "Hidden card"); });
     open = [];
   }, 800);
 }
+// Background music: starts on load if the browser allows it, otherwise on the first tap
+const notes = [523,659,784,659,880,784,0,698,587,698,880,784,659,0];
+let mac, beatNo = 0;
+function playMusic() {
+  try { mac = mac || new AudioContext(); mac.resume(); } catch (e) {}
+}
+["pointerdown", "keydown", "touchend", "click"].forEach(t => addEventListener(t, playMusic, true));
+playMusic();
+setInterval(() => {
+  if (!mac || mac.state !== "running" || !set.music || document.hidden) return;
+  const f = notes[beatNo++ % notes.length];
+  if (!f) return;
+  const o = mac.createOscillator(), g = mac.createGain(), t = mac.currentTime;
+  o.type = "square"; o.frequency.value = f;
+  g.gain.setValueAtTime(.001, t); g.gain.exponentialRampToValueAtTime(0.022, t + .03);
+  g.gain.exponentialRampToValueAtTime(.001, t + 0.16);
+  o.connect(g).connect(mac.destination); o.start(t); o.stop(t + 0.16);
+}, 230);
+function labels() {
+  $("sfx").textContent = "Sound: " + (set.sfx ? "On" : "Off");
+  $("music").textContent = "Music: " + (set.music ? "On" : "Off");
+}
+["sfx", "music"].forEach(k => $(k).onclick = () => {
+  set[k] = !set[k]; labels();
+  try { localStorage.setItem("zpFruitSet", JSON.stringify(set)); } catch (e) {}
+});
+document.querySelectorAll(".gear").forEach(b => b.onclick = () => $("settings").hidden = false);
+$("done").onclick = () => $("settings").hidden = true;
+labels();
 function home() { stop(); $("win").hidden = true; $("home").hidden = false; }
 document.querySelectorAll("[data-l]").forEach(b => b.onclick = () => { level = +b.dataset.l; $("home").hidden = true; start(); });
 $("menu").onclick = $("home2").onclick = home;

@@ -35,6 +35,11 @@ h2{font-size:1.15rem}
 footer{text-align:center;padding:24px;opacity:.6}
 .shine{background:linear-gradient(110deg,#ffd23f 40%,#fff 50%,#ffd23f 60%) 0 0/250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.5s linear infinite}
 @keyframes shine{from{background-position:100% 0}to{background-position:-66% 0}}
+.card{position:relative;overflow:hidden;justify-content:flex-end}
+.card img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.card{text-shadow:0 1px 4px #000,0 0 8px #000;isolation:isolate}
+.card{z-index:0}
+.card img{z-index:-1}
 </style>
 </head>
 <body>
@@ -53,26 +58,18 @@ footer{text-align:center;padding:24px;opacity:.6}
 </div>
 <footer>© ZapPlay</footer>
 <script>
-// 100 games: Water Sort + 4 mini games (in game.html) with different themes and levels
 const games = [{ name: "Water Sort", icon: "🧪", type: "Puzzle", color: "#1677d9", url: "water-sort.html" }];
-const themes = [["Fruit","🍎"],["Animal","🐶"],["Ocean","🐠"],["Space","🚀"],["Food","🍕"],["Sports","⚽"],["Vehicle","🚗"],["Nature","🌸"],["Music","🎸"],["Bug","🐞"]];
 const colors = ["#1f9d57","#d9771a","#d63b4a","#7a4fd6","#0f8f99","#c2438c"];
-function add(name, icon, type, query) {
-  games.push({ name, icon, type, color: colors[games.length % colors.length], url: "game.html?" + query });
+function add(name, icon, type) {
+  games.push({ name, icon, type, color: colors[games.length % colors.length], url: "#soon" });
 }
-themes.forEach(([theme, icon], t) => {
-  ["Easy","Medium","Hard"].forEach((level, i) => {
-    add(`${theme} Memory ${level}`, icon, "Puzzle", `g=memory&t=${t}&n=${i + 1}`);
-    add(`${theme} Catch ${level}`, icon, "Arcade", `g=catch&t=${t}&n=${i + 1}`);
-  });
+[["Snake","🐍","Arcade"],["Car Race","🏎️","Arcade"],["Bubble Shooter","🫧","Arcade"],["Carrom","🎯","Arcade"],["2048","🔲","Puzzle"],["Tic Tac Toe","❌","Brain"],["Chess","♟️","Brain"],["Ludo","🎲","Brain"],["Number Hunt","🔢","Brain"]]
+  .forEach(g => add(...g));
+[["Fruit","🍎"],["Animal","🐶"],["Ocean","🐠"],["Space","🚀"],["Food","🍕"],["Sports","⚽"],["Vehicle","🚗"],["Nature","🌸"],["Music","🎸"],["Bug","🐞"]].forEach(([theme, icon]) => {
+  add(`${theme} Memory`, icon, "Puzzle");
+  add(`${theme} Catch`, icon, "Arcade");
 });
-[["Plus","➕"],["Minus","➖"],["Times","✖️"],["Divide","➗"]].forEach(([op, icon], o) => {
-  for (let n = 1; n <= 5; n++) add(`${op} Quiz ${n}`, icon, "Math", `g=math&t=${o}&n=${n}`);
-});
-for (let n = 1; n <= 19; n++) add(`Number Hunt ${n}`, "🔢", "Brain", `g=hunt&n=${n}`);
-
-[["Snake","🐍","Arcade"],["Car Race","🏎️","Arcade"],["Bubble Shooter","🫧","Arcade"],["2048","🔲","Puzzle"],["Tic Tac Toe","❌","Brain"],["Chess","♟️","Brain"],["Ludo","🎲","Brain"],["Carrom","🎯","Arcade"]]
-  .forEach(([name, icon, type], i) => games.splice(1, 0, { name, icon, type, color: colors[i % colors.length], url: "#soon" }));
+[["Plus","➕"],["Minus","➖"],["Times","✖️"],["Divide","➗"]].forEach(([op, icon]) => add(`${op} Quiz`, icon, "Math"));
 let toastTimer;
 document.addEventListener("click", e => {
   const link = e.target.closest('a[href="#soon"]');
@@ -86,7 +83,13 @@ document.addEventListener("click", e => {
   toastTimer = setTimeout(() => { toast.hidden = true; }, 2200);
 });
 const $ = id => document.getElementById(id);
-const card = g => `<a class="card" style="background-color:${g.color}" href="${g.url}"><b>${g.icon}</b>${g.name}</a>`;
+// Posters: upload <game-name>.png next to index.html (water-sort.png, car-race.png).
+// Until then the card shows only its colour and name.
+const slug = name => name.toLowerCase().replace(/ /g, "-");
+document.addEventListener("error", e => {
+  if (e.target.dataset && e.target.dataset.poster) e.target.hidden = true;
+}, true);
+const card = g => `<a class="card" style="background-color:${g.color}" href="${g.url}"><img src="${slug(g.name)}.png" data-poster="${g.name}" alt="">${g.name}</a>`;
 const types = [...new Set(games.map(g => g.type))];
 function show(type) {
   if (type === "All") {
